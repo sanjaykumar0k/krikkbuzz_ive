@@ -1,0 +1,282 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  FAN
+  ADMIN
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  INNINGS_BREAK
+  PAUSED
+  COMPLETED
+}
+
+enum ExtraType {
+  NONE
+  WIDE
+  NO_BALL
+  BYE
+  LEG_BYE
+}
+
+model User {
+  id               String            @id @default(cuid())
+  name             String
+  email            String            @unique
+  passwordHash     String
+  role             Role              @default(FAN)
+  avatarUrl        String?
+  phone            String?
+  location         String?
+  favoriteTeam     String?
+  bio              String?
+  dateOfBirth      String?
+  xpPoints         Int               @default(0)
+  fanLevel         Int               @default(1)
+  isSuspended      Boolean           @default(false)
+  suspendedReason  String?
+  createdAt        DateTime          @default(now())
+  predictions      Prediction[]
+  chatMessages     ChatMessage[]
+  userAchievements UserAchievement[]
+  fanReactions     FanReaction[]
+  pollVotes        FanPollVote[]
+  auditLogs        AuditLog[]
+
+  @@index([email])
+  @@index([xpPoints])
+  @@index([isSuspended])
+}
+
+model Match {
+  id                   String                     @id
+  name                 String
+  teamA                String
+  teamB                String
+  status               MatchStatus                @default(LIVE)
+  totalOvers           Int                        @default(20)
+  currentInnings       Int                        @default(1)
+  currentScore         Int                        @default(0)
+  wickets              Int                        @default(0)
+  legalBalls           Int                        @default(0)
+  targetScore          Int?
+  battingTeam          String
+  bowlingTeam          String
+  striker              String?
+  nonStriker           String?
+  currentBowler        String?
+  firstInningsScore    Int?
+  firstInningsWickets  Int?
+  firstInningsBalls    Int?
+  lastSeq              Int                        @default(0)
+  createdAt            DateTime                   @default(now())
+  updatedAt            DateTime                   @updatedAt
+  balls                Ball[]
+  predictions          Prediction[]
+  chatMessages         ChatMessage[]
+  inningsSummaries     InningsSummary[]
+  fanReactions         FanReaction[]
+  fanPolls             FanPoll[]
+  predictionAnalytics  MatchPredictionAnalytics[]
+  shotLocations        ShotLocation[]
+
+  @@index([status])
+}
+
+model InningsSummary {
+  id         String   @id @default(cuid())
+  matchId    String
+  innings    Int
+  team       String
+  score      Int
+  wickets    Int
+  overs      String
+  runRate    Float
+  summary    String
+  highlights Json
+  source     String   @default("fallback")
+  createdAt  DateTime @default(now())
+  match      Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, innings])
+  @@index([matchId])
+}
+
+model Ball {
+  id         String    @id @default(cuid())
+  matchId    String
+  seq        Int
+  innings    Int
+  over       Int
+  ball       Int
+  batsman    String
+  bowler     String
+  runs       Int       @default(0)
+  extras     Int       @default(0)
+  extraType  ExtraType @default(NONE)
+  isWicket   Boolean   @default(false)
+  wicketType String?
+  isLegal    Boolean   @default(true)
+  commentary   String
+  createdAt    DateTime      @default(now())
+  match        Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  shotLocation ShotLocation?
+
+  @@unique([matchId, seq])
+  @@index([matchId, seq])
+  @@index([matchId, innings, over])
+}
+
+model Prediction {
+  id        String    @id @default(cuid())
+  userId    String
+  matchId   String
+  innings   Int
+  over      Int
+  bucket    String
+  points    Int?
+  isCorrect Boolean?
+  scoredAt  DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match     Match     @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId, innings, over])
+  @@index([matchId, innings, over])
+  @@index([matchId, userId])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  matchId   String
+  text      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match     Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+  @@index([userId, createdAt])
+}
+
+model Achievement {
+  id                String            @id
+  name              String            @unique
+  description       String
+  icon              String
+  requiredCondition String
+  xpReward          Int               @default(50)
+  createdAt         DateTime          @default(now())
+  userAchievements  UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  achievementId String
+  awardedAt     DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+  @@index([achievementId])
+}
+
+model FanReaction {
+  id           String   @id @default(cuid())
+  userId       String?
+  matchId      String
+  ballSeq      Int?
+  reactionType String
+  createdAt    DateTime @default(now())
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  match        Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, createdAt])
+  @@index([matchId, reactionType])
+  @@index([userId])
+}
+
+model FanPoll {
+  id        String        @id @default(cuid())
+  matchId   String
+  question  String
+  options   Json
+  status    String        @default("OPEN")
+  createdAt DateTime      @default(now())
+  match     Match         @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  votes     FanPollVote[]
+
+  @@index([matchId, status])
+}
+
+model FanPollVote {
+  id             String   @id @default(cuid())
+  pollId         String
+  userId         String
+  selectedOption String
+  createdAt      DateTime @default(now())
+  poll           FanPoll  @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, userId])
+  @@index([pollId])
+  @@index([userId])
+}
+
+model MatchPredictionAnalytics {
+  id               String   @id @default(cuid())
+  matchId          String
+  innings          Int
+  over             Int
+  predictedScore   Int
+  teamAProbability Float
+  teamBProbability Float
+  createdAt        DateTime @default(now())
+  match            Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, innings, over])
+  @@index([matchId, innings, over])
+}
+
+model ShotLocation {
+  id          String   @id @default(cuid())
+  matchId     String
+  ballId      String   @unique
+  batsman     String
+  region      String
+  runs        Int
+  isSimulated Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  match       Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  ball        Ball     @relation(fields: [ballId], references: [id], onDelete: Cascade)
+
+  @@index([matchId, batsman])
+  @@index([matchId, region])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  adminId     String
+  action      String
+  targetType  String
+  targetId    String
+  description String
+  createdAt   DateTime @default(now())
+  admin       User     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, createdAt])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+}
+

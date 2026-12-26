@@ -1,0 +1,130 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: #FFFFFF;
+    background-color: #090C10;
+  }
+
+  body {
+    background-color: #090C10;
+    color: #FFFFFF;
+    min-height: 100vh;
+  }
+
+  select option {
+    background-color: #10151C;
+    color: #FFFFFF;
+  }
+
+  .text-\[\#94A3B8\] {
+    color: #A8B7CC;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #090C10;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #22C55E;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-card {
+  background: #161D27;
+  border: 1px solid rgba(203, 213, 225, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 14px 28px -16px rgba(0, 0, 0, 0.7);
+}
+
+.pitch-gradient {
+  background: linear-gradient(135deg, #22C55E 0%, #16A34A 100%);
+}
+
+@keyframes floatUpReaction {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-88px) scale(1.25);
+  }
+}
+
+.animate-float-up {
+  animation: floatUpReaction 1.6s ease-out forwards;
+}
+
+/* Crisp high-contrast page hero cards */
+.page-hero-gold,
+.page-hero-coral,
+.page-hero-violet,
+.page-hero-royal {
+  background: #161D27;
+  border: 1px solid rgba(226, 232, 240, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 32px -18px rgba(0, 0, 0, 0.75);
+}
+
+.page-hero-gold { border-top: 3px solid #22C55E; }
+.page-hero-coral { border-top: 3px solid #F43F5E; }
+.page-hero-violet { border-top: 3px solid #38BDF8; }
+.page-hero-royal { border-top: 3px solid #818CF8; }
+
+/* Clean neutral carbon canvas with subtle crisp top accent glow per page */
+.page-themed-shell {
+  background-color: #090C10;
+  background-attachment: fixed;
+  transition: background-image 350ms ease;
+}
+
+.page-themed-shell[data-page-theme='home'] {
+  background-image: radial-gradient(ellipse 70% 35% at 55% -12%, rgba(34, 197, 94, 0.14), transparent);
+}
+.page-themed-shell[data-page-theme='live'] {
+  background-image: radial-gradient(ellipse 70% 35% at 55% -12%, rgba(16, 185, 129, 0.16), transparent);
+}
+.page-themed-shell[data-page-theme='intelligence'] {
+  background-image: radial-gradient(ellipse 70% 35% at 55% -12%, rgba(56, 189, 248, 0.16), transparent);
+}
+.page-themed-shell[data-page-theme='predictions'] {
+  background-image: radial-gradient(ellipse 70% 35% at 55% -12%, rgba(250, 204, 21, 0.12), transparent);
+}
+.page-themed-shell[data-page-theme='leaderboard'] {
+  background-image: radial-gradient(ellipse 70% 35% at 55% -12%, rgba(245, 158, 11, 0.14), transparent);
+}
+.page-themed-shell[data-page-theme='analytics'] {
+  background-image: radial-gradient(ellipse 70% 35% at 55% -12%, rgba(129, 140, 248, 0.15), transparent);
+}
+.page-themed-shell[data-page-theme='fanzone'] {
+  background-image: radial-gradient(ellipse 70% 35% at 55% -12%, rgba(244, 63, 94, 0.14), transparent);
+}
+.page-themed-shell[data-page-theme='ask'] {
+  background-image: radial-gradient(ellipse 70% 35% at 55% -12%, rgba(45, 212, 191, 0.14), transparent);
+}
+.page-themed-shell[data-page-theme='profile'] {
+  background-image: radial-gradient(ellipse 70% 35% at 55% -12%, rgba(96, 165, 250, 0.14), transparent);
+}
+.page-themed-shell[data-page-theme='admin'] {
+  background-image: radial-gradient(ellipse 70% 35% at 55% -12%, rgba(239, 68, 68, 0.14), transparent);
+}
