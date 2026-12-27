@@ -107,8 +107,8 @@ export function LandingPage() {
 
           <p className="max-w-xl text-base sm:text-lg text-slate-300 leading-relaxed">
             Experience cricket like never before with sub-second scores, live AI
-            commentary, over predictions, unlimited fan chat, and grounded match
-            intelligence.
+            commentary, over predictions, live moderated fan chat, and grounded
+            match intelligence.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -307,13 +307,13 @@ export function LandingPage() {
 
         <div className="glass-card rounded-2xl p-5 flex items-center gap-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
-            <Zap className="h-5 w-5" aria-hidden="true" />
+            <Radio className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
             <p className="font-display text-2xl font-extrabold text-pitch-400 tabular-nums">
-              &lt; 10ms
+              {matchesQuery.data?.matches.length ?? 0}
             </p>
-            <p className="text-xs text-slate-400">WS Fan-Out Avg</p>
+            <p className="text-xs text-slate-400">Active Matches</p>
           </div>
         </div>
       </section>

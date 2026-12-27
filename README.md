@@ -4,6 +4,16 @@
 
 Krikbuzz Live is an end-to-end full-stack cricket match centre featuring a real React frontend, Express + TypeScript backend, PostgreSQL database with Prisma ORM, Socket.IO real-time streaming with zero-gap reconnect replay, a continuous background match simulator, over predictions, live leaderboard, moderated fan chat, and Google Gemini AI integration.
 
+## Live Deployment
+
+- **Frontend (Vercel):** https://krikkbuzz-ive.vercel.app
+- **Backend API & WebSocket (Render):** https://krikkbuzz-live-huib.onrender.com
+- **Health Check:** https://krikkbuzz-live-huib.onrender.com/api/health
+- **OpenAPI Docs:** https://krikkbuzz-live-huib.onrender.com/api/docs
+- **Database:** Supabase PostgreSQL (Session Pooler)
+
+> **Note:** On Render's free tier, the backend spins down after inactivity and may take ~50 seconds to wake up on the first request. Open `/api/health` once before testing or presenting.
+
 ---
 
 ## Architecture Overview
