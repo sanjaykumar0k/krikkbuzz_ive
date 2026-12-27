@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Bot, Info, Loader2, Mic, MicOff, Send, Sparkles, User, Volume2 } from 'lucide-react';
+import { Bot, Loader2, Mic, MicOff, Send, Sparkles, User, Volume2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -123,24 +123,17 @@ export function AskKrikbuzzPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8 space-y-5">
-      {/* Conversational AI Studio Banner */}
-      <div className="page-hero-violet rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-pitch-400/50 bg-pitch-500/18 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-pitch-300">
+      {/* Header */}
+      <div className="page-hero-violet rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pitch-400">
             <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-            Grounded AI Terminal
+            AI Match Assistant
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
             Ask Krikbuzz
           </h1>
-          <p className="text-sm text-slate-300">
-            Verified answers sourced directly from live PostgreSQL match statistics — zero hallucinated stats.
-          </p>
         </div>
-        <Badge variant="info" className="self-start sm:self-auto gap-1">
-          <Info className="h-3 w-3" />
-          Facts vs Estimates Separated
-        </Badge>
       </div>
 
       {/* Suggested Questions */}

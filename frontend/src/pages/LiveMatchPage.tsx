@@ -311,23 +311,21 @@ export function LiveMatchPage() {
       {/* Studio Broadcast Score Ribbon */}
       <section
         aria-label="Live Match Scoreboard"
-        className="relative overflow-hidden rounded-3xl border border-[#FFC947]/30 bg-gradient-to-r from-[#231B45] via-[#17132C] to-[#26162A] p-4 sm:p-5 shadow-2xl shadow-black/50"
+        className="page-hero-gold relative overflow-hidden rounded-3xl p-4 sm:p-5"
       >
-        {/* Subtle Gold + Coral spotlight */}
-        <div className="pointer-events-none absolute -top-20 left-1/4 h-44 w-72 rounded-full bg-[#FFAA00]/18 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 right-10 h-44 w-64 rounded-full bg-[#FF6B4A]/18 blur-3xl" />
+        <div className="pointer-events-none absolute -top-20 left-1/4 h-44 w-72 rounded-full bg-pitch-500/12 blur-3xl" />
 
         <div className="relative space-y-3.5">
           {/* Top ribbon bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.08]">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={match.status === 'LIVE' ? 'live' : 'warning'}>
-                <span className="h-1.5 w-1.5 rounded-full bg-[#FF6B4A] animate-pulse-live" />
-                {match.status === 'LIVE' ? 'LIVE BROADCAST' : match.status.replace('_', ' ')}
+                <span className="h-1.5 w-1.5 rounded-full bg-rose-400 animate-pulse-live" />
+                {match.status === 'LIVE' ? 'LIVE' : match.status.replace('_', ' ')}
               </Badge>
               <Badge variant="info">Inn {match.currentInnings}</Badge>
               <h1 className="text-xs sm:text-sm font-bold text-white">{match.name}</h1>
-              <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-navy-950/70 border border-slate-400/20 px-2.5 py-0.5 text-[10px] font-semibold text-slate-300 tabular-nums">
+              <span className="hidden md:inline-flex items-center gap-1 rounded-full bg-[#0D1117] border border-white/[0.08] px-2.5 py-0.5 text-[10px] font-semibold text-slate-300 tabular-nums">
                 {connectionState === 'live' ? (
                   <Wifi className="h-3 w-3 text-pitch-400" />
                 ) : connectionState === 'disconnected' ? (
@@ -369,7 +367,7 @@ export function LiveMatchPage() {
           <div className="grid gap-4 lg:grid-cols-12 lg:items-center">
             {/* Zone 1: Primary Score */}
             <div className="lg:col-span-5 flex items-center gap-4">
-              <div className="flex flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFC947] to-[#FF6B4A] h-14 w-14 text-[#170E02] font-black text-sm shadow-lg shrink-0">
+              <div className="flex flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-pitch-400 to-pitch-600 h-14 w-14 text-navy-950 font-black text-sm shadow-lg shrink-0">
                 {match.battingTeam.slice(0, 3).toUpperCase()}
               </div>
               <div className="min-w-0">
@@ -396,9 +394,9 @@ export function LiveMatchPage() {
                   )}
                 </p>
                 {/* Thin progress track */}
-                <div className="mt-2 h-1.5 w-full max-w-[260px] rounded-full bg-navy-950/90 overflow-hidden">
+                <div className="mt-2 h-1.5 w-full max-w-[260px] rounded-full bg-[#0D1117] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#FFC947] via-[#FF8A00] to-[#FF6B4A] transition-all duration-500"
+                    className="h-full rounded-full bg-gradient-to-r from-pitch-500 to-emerald-400 transition-all duration-500"
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
@@ -513,7 +511,7 @@ export function LiveMatchPage() {
                   className={cn(
                     'inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pitch-500',
                     mainTab === tab.id
-                      ? 'bg-gradient-to-r from-[#FFC947] to-[#FF7A3D] text-[#170E02] shadow-md'
+                      ? 'bg-pitch-500 text-navy-950 shadow-sm'
                       : 'text-slate-300 hover:text-white hover:bg-navy-800'
                   )}
                 >

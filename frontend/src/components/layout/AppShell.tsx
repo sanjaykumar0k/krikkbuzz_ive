@@ -180,7 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
 
-          {user ? (
+          {user && (
             <div className="rounded-xl border border-white/[0.07] bg-navy-850/90 p-2.5 space-y-2">
               <Link
                 to="/profile"
@@ -213,19 +213,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <LogOut className="h-3.5 w-3.5" />
                 Logout
               </Button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <Link to="/login">
-                <Button variant="outline" size="sm" className="w-full">
-                  Login
-                </Button>
-              </Link>
-              <Link to="/signup">
-                <Button size="sm" className="w-full">
-                  Sign Up
-                </Button>
-              </Link>
             </div>
           )}
         </div>
@@ -306,20 +293,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 ))}
               </div>
               <div className="pt-4 mt-4 border-t border-white/[0.06] space-y-2">
-                {user ? (
+                {user && (
                   <Button variant="outline" onClick={handleLogout} className="w-full">
                     <LogOut className="h-4 w-4" />
                     Logout ({user.name.split(' ')[0]})
                   </Button>
-                ) : (
-                  <div className="grid grid-cols-2 gap-2">
-                    <Link to="/login" onClick={() => setDrawerOpen(false)}>
-                      <Button variant="outline" className="w-full">Login</Button>
-                    </Link>
-                    <Link to="/signup" onClick={() => setDrawerOpen(false)}>
-                      <Button className="w-full">Sign Up</Button>
-                    </Link>
-                  </div>
                 )}
               </div>
             </div>

@@ -131,12 +131,6 @@ export function LeaderboardPage() {
   const { user } = useAuthStore();
   const [search, setSearch] = useState('');
 
-  const matchQuery = useQuery({
-    queryKey: ['match', matchId],
-    queryFn: () => api.getMatch(matchId),
-    refetchInterval: 6000,
-  });
-
   const leaderboardQuery = useQuery({
     queryKey: ['leaderboard', matchId],
     queryFn: () => api.getLeaderboard(matchId),
@@ -211,29 +205,13 @@ export function LeaderboardPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {matchQuery.data?.match && (
-              <div className="rounded-2xl border border-white/[0.08] bg-navy-950/75 px-4 py-2.5 text-right">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-pitch-400">
-                  ● {matchQuery.data.match.battingTeam}
-                </p>
-                <p className="font-display text-xl font-extrabold text-white tabular-nums">
-                  {matchQuery.data.match.currentScore}/
-                  {matchQuery.data.match.wickets}{' '}
-                  <span className="text-xs font-semibold text-slate-400">
-                    ({matchQuery.data.match.overs} ov)
-                  </span>
-                </p>
-              </div>
-            )}
-            <Link to="/predictions">
-              <Button size="md">
-                <Target className="h-4 w-4" aria-hidden="true" />
-                Predict Next Over
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
-          </div>
+          <Link to="/predictions">
+            <Button size="md">
+              <Target className="h-4 w-4" aria-hidden="true" />
+              Predict Next Over
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </Link>
         </div>
 
         {/* Summary KPI Strip */}

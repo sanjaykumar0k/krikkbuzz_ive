@@ -1,19 +1,21 @@
 import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
+  ArrowRight,
   Award,
   Flame,
   Medal,
   Sparkles,
   Target,
   TrendingUp,
+  Trophy,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PredictionPanel } from '@/components/match/PredictionPanel';
 import { PredictionAnalytics } from '@/components/match/PredictionAnalytics';
-import { LeaderboardTable } from '@/components/match/LeaderboardTable';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -233,15 +235,66 @@ export function PredictionsPage() {
           </div>
 
           <div className="lg:col-span-5 space-y-5">
-            <LeaderboardTable
-              entries={leaderboardQuery.data?.leaderboard ?? []}
-              isLoading={leaderboardQuery.isLoading}
-            />
+            <Card>
+              <CardHeader className="pb-3 flex-row items-center justify-between space-y-0">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Trophy className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                  Top 3 Standings
+                </CardTitle>
+                <Link
+                  to="/leaderboard"
+                  className="text-xs font-semibold text-pitch-400 hover:text-pitch-300 inline-flex items-center gap-1"
+                >
+                  Full Leaderboard
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {leaderboardQuery.isLoading ? (
+                  <div className="space-y-2">
+                    <Skeleton className="h-11 rounded-xl" />
+                    <Skeleton className="h-11 rounded-xl" />
+                    <Skeleton className="h-11 rounded-xl" />
+                  </div>
+                ) : (leaderboardQuery.data?.leaderboard ?? []).slice(0, 3).length === 0 ? (
+                  <p className="text-xs text-slate-400 py-4 text-center">
+                    No scored predictions yet.
+                  </p>
+                ) : (
+                  (leaderboardQuery.data?.leaderboard ?? []).slice(0, 3).map((entry, idx) => (
+                    <div
+                      key={entry.userId}
+                      className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-[#0D1117]/75 px-3.5 py-2.5 text-sm"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`font-display text-sm font-black w-6 tabular-nums ${
+                            idx === 0
+                              ? 'text-amber-300'
+                              : idx === 1
+                                ? 'text-slate-300'
+                                : 'text-orange-400'
+                          }`}
+                        >
+                          #{entry.rank}
+                        </span>
+                        <span className="font-semibold text-white truncate">
+                          {entry.username}
+                        </span>
+                      </div>
+                      <span className="font-display text-sm font-extrabold text-pitch-400 tabular-nums shrink-0">
+                        {entry.totalPoints} pts
+                      </span>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
 
             <Card>
               <CardContent className="p-5 space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Scoring Breakdown
+                  Scoring Rules
                 </p>
                 <div className="space-y-2 text-xs">
                   <div className="flex items-center justify-between rounded-xl bg-pitch-500/10 border border-pitch-500/25 px-3 py-2">
@@ -249,7 +302,7 @@ export function PredictionsPage() {
                     <span className="font-display font-extrabold text-pitch-400">+10 pts</span>
                   </div>
                   <div className="flex items-center justify-between rounded-xl bg-amber-400/10 border border-amber-400/25 px-3 py-2">
-                    <span className="text-amber-200 font-semibold">Adjacent Bucket (Close)</span>
+                    <span className="text-amber-200 font-semibold">Adjacent Bucket</span>
                     <span className="font-display font-extrabold text-amber-300">+3 pts</span>
                   </div>
                   <div className="flex items-center justify-between rounded-xl bg-navy-900/70 border border-white/[0.06] px-3 py-2">
@@ -258,8 +311,7 @@ export function PredictionsPage() {
                   </div>
                 </div>
                 <p className="text-[11px] text-slate-500 leading-relaxed">
-                  One prediction per fan per over. Locks automatically the moment
-                  ball 1 of that over is bowled.
+                  One pick per over. Locks automatically when ball 1 is bowled.
                 </p>
               </CardContent>
             </Card>

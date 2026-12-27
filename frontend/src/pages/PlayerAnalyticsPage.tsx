@@ -44,19 +44,16 @@ export function PlayerAnalyticsPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
-      {/* Fight-Night Split Versus Header */}
+      {/* Header */}
       <div className="page-hero-royal rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-brand-purple/45 bg-brand-purple/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#E2D6FF]">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-300">
             <Swords className="h-3.5 w-3.5" aria-hidden="true" />
-            Player Battle · Fight Card
+            Player Analytics
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
-            Head-to-Head &amp; Performance Comparison
+            Player Battle &amp; Comparisons
           </h1>
-          <p className="text-sm text-slate-300">
-            100% verified statistics computed directly from PostgreSQL deliveries. No fabricated career numbers.
-          </p>
         </div>
 
         {/* Selectors */}

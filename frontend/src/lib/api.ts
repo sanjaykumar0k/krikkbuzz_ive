@@ -74,13 +74,27 @@ async function request<T>(
     headers,
   });
 
-  const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  const contentType = res.headers.get('content-type') || '';
+  const isJson = contentType.includes('application/json');
+  const data = isJson
+    ? ((await res.json().catch(() => ({}))) as Record<string, unknown>)
+    : ({} as Record<string, unknown>);
+
+  if (!isJson && !API_BASE && res.ok) {
+    throw new ApiError(
+      503,
+      'Backend API is not connected. Set VITE_API_URL and VITE_WS_URL in Vercel Environment Variables and redeploy.',
+      'BACKEND_NOT_CONFIGURED'
+    );
+  }
 
   if (!res.ok) {
     const message =
       typeof data.error === 'string'
         ? data.error
-        : `Request failed with status ${res.status}`;
+        : !isJson
+          ? `Server returned non-JSON response (${res.status}). Check that VITE_API_URL points to your running backend.`
+          : `Request failed with status ${res.status}`;
     throw new ApiError(
       res.status,
       message,

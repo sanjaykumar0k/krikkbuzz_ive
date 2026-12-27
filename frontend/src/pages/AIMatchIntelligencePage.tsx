@@ -83,22 +83,19 @@ export function AIMatchIntelligencePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
-      {/* Neural Telemetry Command Header */}
+      {/* Header */}
       <div className="page-hero-violet rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#9E7BFF]/50 bg-[#9E7BFF]/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#E2D6FF]">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-300">
             <BrainCircuit className="h-3.5 w-3.5" aria-hidden="true" />
-            AI Match Intelligence · Neural Deck
+            AI Match Intelligence
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
             Win Probability, Predictor &amp; Shot Map
           </h1>
-          <p className="text-sm text-slate-300">
-            Statistical models powered by live PostgreSQL delivery data — all estimates clearly labeled.
-          </p>
         </div>
         <Badge variant={connectionState === 'live' ? 'success' : 'info'} className="self-start sm:self-auto">
-          {connectionState === 'live' ? 'Live Sync Active' : 'Syncing…'}
+          {connectionState === 'live' ? 'Live Sync' : 'Syncing…'}
         </Badge>
       </div>
 
