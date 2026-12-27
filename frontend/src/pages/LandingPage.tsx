@@ -2,8 +2,10 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
+  BarChart3,
   Bell,
   Bot,
+  BrainCircuit,
   MessageSquare,
   Mic,
   Radio,
@@ -17,9 +19,8 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
 import { api } from '@/lib/api';
-import { cn, getBallBadgeClass, getBallLabel, getTeamMeta } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 const FEATURES = [
   {
@@ -107,9 +108,8 @@ export function LandingPage() {
     matchesQuery.data?.matches.find((m) => m.id === 'demo') ??
     matchesQuery.data?.matches[0];
 
-  const battingMeta = liveMatch ? getTeamMeta(liveMatch.battingTeam) : null;
-  const bowlingMeta = liveMatch ? getTeamMeta(liveMatch.bowlingTeam) : null;
   const topLeader = leaderboardQuery.data?.leaderboard[0] ?? null;
+  const topThree = leaderboardQuery.data?.leaderboard.slice(0, 3) ?? [];
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-24 pb-12">
@@ -213,140 +213,123 @@ export function LandingPage() {
           </div>
         </div>
 
-        {/* Cinematic Live Match Preview Card */}
+        {/* Distinct Platform Hub Panel (keeps Home separate from Live Match Desk) */}
         <div className="relative lg:col-span-5">
-          <div className="glass-card relative overflow-hidden rounded-3xl p-6 sm:p-7 border border-white/[0.1] shadow-2xl shadow-pitch-500/10">
-            <div className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-pitch-500/20 blur-3xl" />
-            <div className="pointer-events-none absolute -left-14 -bottom-14 h-40 w-40 rounded-full bg-amber-400/10 blur-3xl" />
+          <div className="glass-card relative overflow-hidden rounded-3xl p-6 border border-white/[0.1] space-y-5">
+            <div className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-pitch-500/18 blur-3xl" />
 
-            {matchesQuery.isLoading ? (
-              <div className="space-y-4">
-                <Skeleton className="h-6 w-28" />
-                <Skeleton className="h-16 w-52" />
-                <Skeleton className="h-12 w-full" />
-              </div>
-            ) : matchesQuery.isError ? (
-              <div className="py-8 text-center space-y-2">
-                <p className="text-sm font-semibold text-rose-300">
-                  Unable to reach match API
+            <div className="relative flex items-center justify-between gap-2">
+              <p className="text-xs font-bold uppercase tracking-widest text-pitch-400">
+                Matchday Hub
+              </p>
+              <Badge variant="info" className="text-[10px]">
+                {matchesQuery.data?.matches.length ?? 0} Active
+              </Badge>
+            </div>
+
+            {/* 2x2 Quick-Jump Destination Tiles */}
+            <div className="relative grid grid-cols-2 gap-3">
+              <Link
+                to="/intelligence"
+                className="group rounded-2xl border border-white/[0.08] bg-[#0D1117]/80 p-3.5 hover:border-sky-400/50 transition-colors"
+              >
+                <BrainCircuit className="h-5 w-5 text-sky-300 mb-2" aria-hidden="true" />
+                <p className="font-display text-sm font-bold text-white group-hover:text-sky-300 transition-colors">
+                  AI Intel
                 </p>
-                <p className="text-xs text-slate-400">
-                  Start the backend on port 4000 to stream live scores.
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Win % &amp; Shot Map
                 </p>
-              </div>
-            ) : liveMatch ? (
-              <div className="relative space-y-5">
-                <div className="flex items-center justify-between gap-2">
-                  <Badge variant={liveMatch.status === 'LIVE' ? 'live' : 'warning'}>
-                    {liveMatch.status === 'LIVE' && (
-                      <span className="h-2 w-2 rounded-full bg-rose-400 animate-pulse-live" />
-                    )}
-                    {liveMatch.status}
-                  </Badge>
-                  <span className="text-xs font-medium text-slate-400">
-                    Innings {liveMatch.currentInnings} · {liveMatch.totalOvers} Ov
-                  </span>
-                </div>
+              </Link>
+              <Link
+                to="/analytics"
+                className="group rounded-2xl border border-white/[0.08] bg-[#0D1117]/80 p-3.5 hover:border-indigo-400/50 transition-colors"
+              >
+                <BarChart3 className="h-5 w-5 text-indigo-300 mb-2" aria-hidden="true" />
+                <p className="font-display text-sm font-bold text-white group-hover:text-indigo-300 transition-colors">
+                  Player Battles
+                </p>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Head-to-Head Stats
+                </p>
+              </Link>
+              <Link
+                to="/fan-zone"
+                className="group rounded-2xl border border-white/[0.08] bg-[#0D1117]/80 p-3.5 hover:border-rose-400/50 transition-colors"
+              >
+                <MessageSquare className="h-5 w-5 text-rose-400 mb-2" aria-hidden="true" />
+                <p className="font-display text-sm font-bold text-white group-hover:text-rose-300 transition-colors">
+                  Fan Zone
+                </p>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Live Chat &amp; Polls
+                </p>
+              </Link>
+              <Link
+                to="/ask"
+                className="group rounded-2xl border border-white/[0.08] bg-[#0D1117]/80 p-3.5 hover:border-pitch-400/50 transition-colors"
+              >
+                <Bot className="h-5 w-5 text-pitch-400 mb-2" aria-hidden="true" />
+                <p className="font-display text-sm font-bold text-white group-hover:text-pitch-400 transition-colors">
+                  Ask Krikbuzz
+                </p>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Verified Stats Q&amp;A
+                </p>
+              </Link>
+            </div>
 
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                    {liveMatch.name}
-                  </p>
-                  <div className="mt-3.5 flex items-center gap-4">
-                    {battingMeta && bowlingMeta && (
-                      <div className="flex items-center -space-x-2 shrink-0">
-                        <div
-                          className={cn(
-                            'relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-sm font-extrabold text-navy-950 shadow-lg ring-2 ring-navy-950',
-                            battingMeta.accent
-                          )}
-                        >
-                          {battingMeta.short}
-                        </div>
-                        <div
-                          className={cn(
-                            'flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br text-[10px] font-extrabold text-navy-950 opacity-85 ring-2 ring-navy-950',
-                            bowlingMeta.accent
-                          )}
-                        >
-                          {bowlingMeta.short}
-                        </div>
-                      </div>
-                    )}
-                    <div>
-                      <div className="flex items-baseline gap-2.5 flex-wrap">
-                        <span className="font-display text-4xl sm:text-5xl font-extrabold text-white tabular-nums leading-none">
-                          {liveMatch.currentScore}/{liveMatch.wickets}
-                        </span>
-                        <span className="text-sm font-bold text-slate-300 tabular-nums">
-                          ({liveMatch.overs} ov)
-                        </span>
-                      </div>
-                      <p className="text-xs text-pitch-400 font-semibold mt-1 tabular-nums">
-                        CRR {liveMatch.runRate.toFixed(2)}
-                        {liveMatch.requiredRunRate !== null && (
-                          <span className="text-amber-300 ml-2">
-                            · RRR {liveMatch.requiredRunRate.toFixed(2)}
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Crease preview */}
-                {(liveMatch.striker || liveMatch.currentBowler) && (
-                  <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    <div className="rounded-xl border border-white/[0.06] bg-navy-950/65 px-3 py-2">
-                      <p className="text-[9px] font-bold uppercase tracking-wider text-pitch-400">
-                        On Strike
-                      </p>
-                      <p className="font-semibold text-white truncate mt-0.5">
-                        {liveMatch.striker ?? 'TBD'}
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-white/[0.06] bg-navy-950/65 px-3 py-2">
-                      <p className="text-[9px] font-bold uppercase tracking-wider text-amber-300">
-                        Bowling
-                      </p>
-                      <p className="font-semibold text-white truncate mt-0.5">
-                        {liveMatch.currentBowler ?? 'TBD'}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between border-t border-white/[0.07] pt-4">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                    Last 6 Balls
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    {(liveMatch.lastSixBalls ?? []).slice(-6).map((ball) => (
-                      <span
-                        key={ball.seq}
-                        className={cn(
-                          'inline-flex h-7 min-w-[1.75rem] items-center justify-center rounded-full border px-1.5 text-[11px] font-bold tabular-nums',
-                          getBallBadgeClass(ball)
-                        )}
-                      >
-                        {getBallLabel(ball)}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-
-                <Link to="/live" className="block">
-                  <Button className="w-full" size="md">
-                    Open Match Centre
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Button>
+            {/* Compact Top 3 Predictor Podium Snapshot */}
+            <div className="relative rounded-2xl border border-white/[0.08] bg-[#0D1117]/80 p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300 inline-flex items-center gap-1.5">
+                  <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                  Top Predictors
+                </span>
+                <Link
+                  to="/leaderboard"
+                  className="text-[11px] font-semibold text-pitch-400 hover:text-pitch-300 inline-flex items-center gap-1"
+                >
+                  Standings
+                  <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 </Link>
               </div>
-            ) : (
-              <p className="py-8 text-center text-sm text-slate-400">
-                No active matches right now.
-              </p>
-            )}
+              {topThree.length === 0 ? (
+                <p className="text-xs text-slate-400 py-1">
+                  Be the first to climb the leaderboard!
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {topThree.map((entry, idx) => (
+                    <div
+                      key={entry.userId}
+                      className="flex items-center justify-between text-xs"
+                    >
+                      <span className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={cn(
+                            'font-display font-black w-5 tabular-nums',
+                            idx === 0
+                              ? 'text-amber-300'
+                              : idx === 1
+                                ? 'text-slate-300'
+                                : 'text-orange-400'
+                          )}
+                        >
+                          #{entry.rank}
+                        </span>
+                        <span className="font-semibold text-white truncate">
+                          {entry.username}
+                        </span>
+                      </span>
+                      <span className="font-display font-extrabold text-pitch-400 tabular-nums shrink-0">
+                        {entry.totalPoints} pts
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </section>
