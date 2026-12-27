@@ -143,6 +143,11 @@ export function LoginPage() {
             </Button>
           </form>
 
+          {/* Admin Evaluation Note */}
+          <p className="text-center text-[11px] text-slate-500">
+            Admin evaluation credentials are shared privately in the submission notes.
+          </p>
+
           <p className="text-center text-xs text-slate-400">
             New to Krikbuzz Live?{' '}
             <Link
