@@ -262,7 +262,51 @@ Both transports share the exact same safe replay-to-live handoff and optional **
 - **M7 — Accessibility**: Skip-to-content link, `aria-live="polite"` score/feed/chat/AI regions, `role="tablist"`/`role="tab"`/`role="tabpanel"`, `aria-pressed` toggles, `aria-expanded` mobile nav, and `role="alert"` error banners.
 - **Bonus — Wicket Push Notifications**: `frontend/src/hooks/useWicketNotifications.ts` triggers Browser Notification API + toast alerts on live wickets.
 - **Bonus — PWA Offline Scorecard**: `frontend/public/manifest.json`, `frontend/public/sw.js`, and `localStorage` scorecard caching keep the latest scorecard viewable offline.
-- **Bonus — Voice "Ask the Match"**: Web Speech API microphone input + text-to-speech playback inside `AskMatchPanel.tsx`.
+- **Bonus — Voice "Ask the Match"**: Web Speech API microphone input + text-to-speech playback inside `frontend/src/pages/AskKrikbuzzPage.tsx`.
+
+---
+
+## Feature Status
+
+| Requirement | Status | Notes |
+| --- | --- | --- |
+| **M1** Auth & roles (`FAN`/`ADMIN`) | Complete | JWT Bearer auth, bcrypt, server-enforced RBAC, suspension check, `AuditLog` |
+| **M2** Sequenced live feed & scoreboard | Complete | Atomic `seq`, legal-balls-only overs, accurate run rate, 3s looping `demo` match |
+| **M3** Realtime (<1s) & zero-gap replay | Complete | Dual Socket.IO + native `/ws`; local 50-client test avg `5.1–7.7ms` (max `11ms`) |
+| **M4** Predictions & live leaderboard | Complete | Locked on over start, DB unique constraint, 10/3/0 scoring, live updates |
+| **M5** Fan chat, rate limit & AI moderation | Complete | Real-time chat, `5 msg / 10s` (`429`), AI abuse block (`422`), live admin delete |
+| **M6** Grounded AI commentary & Ask Match | Complete | Non-blocking per-ball commentary + PostgreSQL-grounded Q&A + refusal guardrails |
+| **M7** Mobile-first responsive & a11y UI | Complete | Skeletons, empty/error states, ARIA live regions, skip link, keyboard focus |
+| **G1** Redis pub/sub scaling | Complete | `backend/src/websocket/redisPubSub.ts` (activates when `REDIS_URL` is set) |
+| **G2** AI innings summary (3 highlights) | Complete | `InningsSummary` table, `innings_summary` WS event, `GET /api/matches/:id/summaries` |
+| **Bonus** Wicket push notifications | Complete | Browser Notification API + toast watcher |
+| **Bonus** Offline PWA scorecard | Complete | `manifest.json`, `sw.js`, `localStorage` snapshot fallback |
+| **Bonus** Voice "Ask the Match" | Complete | Web Speech API mic input + read-aloud |
+| **Extras** Live Admin Page Controls | Complete | Toggle user pages, maintenance mode, banner & featured match over WS |
+| **Extras** Win Probability, Shot Map, Player Battles | Complete | Shot coordinates clearly labeled `isSimulated: true` |
+
+## Test Logins
+
+- **Register any new `FAN` account** directly on `/signup` (public signup always enforces `FAN`).
+- **Local development seed (`backend/prisma/seed.ts`):** reads `ADMIN_EMAIL` (default `admin@krikbuzz.live`) and `ADMIN_PASSWORD` (default `ChangeMeAdmin123!`).
+- **Live production Admin credentials:** configured via Render environment variables (never committed to git) and shared privately in the submission notes.
+
+## AI Usage Log
+
+- **Runtime AI (Product Features):**
+  - **Google Gemini API** (`GEMINI_MODEL`, default `gemini-2.0-flash`) for:
+    1. Detached asynchronous 1-line commentary per ball (`commentary.ai.ts`) with safe deterministic fallback.
+    2. Chat moderation (`moderation.ai.ts`) combining fast local pre-checks + Gemini JSON classification, returning HTTP `422` on abuse.
+    3. Grounded Q&A (`askMatch.ai.ts`) injected strictly with backend-computed PostgreSQL statistics and refusal instructions for unanswerable questions.
+    4. Innings summary with 3 highlights (`inningsSummary.ai.ts`).
+- **Development Assistance:**
+  - Used an AI coding assistant during architecture scaffolding, iterative UI/UX refinement, deployment debugging (Render lockfile & CORS config), automated test writing, and documentation (`README.md`, `ARCHITECTURE.md`). All generated code, API contracts, database migrations, builds, and live endpoints were verified directly before submission.
+
+---
+
+## Architecture Documentation
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the full system diagram, replay-to-live sequence diagram, complete Prisma data model summary, engineering trade-offs, and 100k-fan scaling plan.
 
 ---
 
@@ -288,7 +332,7 @@ Note: Frontend Playwright E2E browser tests are **not** included yet in this rep
 2. Copy the connection string into `DATABASE_URL`.
 
 ### 2. Backend (Render or Railway)
-- **Render**: Use the included `render.yaml` Blueprint (Root directory: `backend`, Build: `npm install && npx prisma generate && npm run build`, Start: `npx prisma migrate deploy && npx tsx prisma/seed.ts && node dist/server.js`, Health check: `/api/health`).
+- **Render**: Use the included `render.yaml` Blueprint (Root directory: `backend`, Build: `rm -f package-lock.json && npm install --include=dev && npx prisma generate && npm run build`, Start: `npx prisma migrate deploy && npx tsx prisma/seed.ts && node dist/server.js`, Health check: `/api/health`).
 - **Railway**: Point to `backend/` (uses `backend/railway.json` or `backend/Dockerfile`).
 - Set production env vars (`NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN=https://<your-vercel-app>.vercel.app`, `GEMINI_API_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SIMULATOR_AUTO_START=true`).
 
