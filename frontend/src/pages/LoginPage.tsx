@@ -85,80 +85,75 @@ export function LoginPage() {
               </div>
             </div>
 
-          {error && (
-            <div
-              role="alert"
-              className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
-            >
-              <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="login-email"
-                className="text-xs font-semibold text-slate-300"
+            {error && (
+              <div
+                role="alert"
+                className="flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-200"
               >
-                Email Address
-              </label>
-              <Input
-                id="login-email"
-                type="email"
-                placeholder="fan@example.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-              />
-            </div>
+                <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                <span>{error}</span>
+              </div>
+            )}
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="login-password"
-                className="text-xs font-semibold text-slate-300"
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="login-email"
+                  className="text-xs font-semibold text-slate-300"
+                >
+                  Email Address
+                </label>
+                <Input
+                  id="login-email"
+                  type="email"
+                  placeholder="fan@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="login-password"
+                  className="text-xs font-semibold text-slate-300"
+                >
+                  Password
+                </label>
+                <Input
+                  id="login-password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                />
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full"
+                size="lg"
+                disabled={loginMutation.isPending}
               >
-                Password
-              </label>
-              <Input
-                id="login-password"
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="current-password"
-              />
-            </div>
+                <LogIn className="h-4 w-4" />
+                {loginMutation.isPending ? 'Signing In…' : 'Sign In'}
+              </Button>
+            </form>
 
-            <Button
-              type="submit"
-              className="w-full"
-              size="lg"
-              disabled={loginMutation.isPending}
-            >
-              <LogIn className="h-4 w-4" />
-              {loginMutation.isPending ? 'Signing In…' : 'Sign In'}
-            </Button>
-          </form>
-
-          {/* Admin Evaluation Note */}
-          <p className="text-center text-[11px] text-slate-500">
-            Admin evaluation credentials are shared privately in the submission notes.
-          </p>
-
-          <p className="text-center text-xs text-slate-400">
-            New to Krikbuzz Live?{' '}
-            <Link
-              to="/signup"
-              className="font-semibold text-pitch-400 hover:text-pitch-300"
-            >
-              Create a free account
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
+            <p className="text-center text-xs text-slate-400">
+              New to Krikbuzz Live?{' '}
+              <Link
+                to="/signup"
+                className="font-semibold text-pitch-400 hover:text-pitch-300"
+              >
+                Create a free account
+              </Link>
+            </p>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
