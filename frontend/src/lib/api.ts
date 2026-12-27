@@ -10,6 +10,7 @@ import type {
   Match,
   MatchPoll,
   MatchPredictionAnalyticsData,
+  PlatformConfig,
   PlayerBattleData,
   PlayerMatchSummary,
   Prediction,
@@ -499,5 +500,14 @@ export const api = {
       simulator: { matchId: string; running: boolean; intervalMs: number; lastBallAt: string | null };
       counts: Record<string, number>;
     }>('/api/admin/system'),
+
+  getPlatformConfig: () =>
+    request<{ config: PlatformConfig }>('/api/platform/config'),
+
+  adminUpdatePlatformConfig: (payload: Partial<Omit<PlatformConfig, 'updatedAt'>>) =>
+    request<{ config: PlatformConfig }>('/api/admin/platform/config', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
 };
 

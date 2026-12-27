@@ -12,6 +12,7 @@ import {
   RotateCcw,
   ShieldCheck,
   SkipForward,
+  SlidersHorizontal,
   Target,
   Trash2,
   Users,
@@ -22,12 +23,14 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { AdminPagesControlTab } from '@/components/admin/AdminPagesControlTab';
 import { api, ApiError } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
 import { formatOvers, formatTimeShort } from '@/lib/utils';
 
 type AdminTab =
   | 'overview'
+  | 'pages'
   | 'users'
   | 'matches'
   | 'chat'
@@ -39,6 +42,7 @@ type AdminTab =
 
 const TABS: Array<{ id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'overview', label: 'Overview', icon: Activity },
+  { id: 'pages', label: 'Pages', icon: SlidersHorizontal },
   { id: 'users', label: 'Users', icon: Users },
   { id: 'matches', label: 'Matches', icon: Play },
   { id: 'chat', label: 'Moderation', icon: MessageSquare },
@@ -587,6 +591,8 @@ export function AdminDashboardPage() {
           </CardContent>
         </Card>
       )}
+
+      {tab === 'pages' && <AdminPagesControlTab onUpdated={refreshAudit} />}
     </div>
   );
 }

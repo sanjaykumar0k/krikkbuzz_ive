@@ -2,7 +2,9 @@ import { Role } from '@prisma/client';
 import { prisma } from '../config/prisma.js';
 import { AppError } from '../utils/appError.js';
 import { isGeminiConfigured } from '../ai/geminiClient.js';
-import { broadcastEvent, getActiveConnectionCount } from '../websocket/index.js';
+import { getMatchPolls } from './poll.service.js';
+import { getMatchLeaderboard } from './leaderboard.service.js';
+import { broadcastEvent, broadcastGlobalEvent, getActiveConnectionCount } from '../websocket/index.js';
 import { isRedisPubSubActive } from '../websocket/redisPubSub.js';
 import { getSimulatorState } from '../simulator/index.js';
 import { calculateFanLevel } from './gamification.service.js';
@@ -143,6 +145,13 @@ export async function setUserSuspensionStatus(
       : `Reactivated account ${target.email}.`,
   });
 
+  if (isSuspended) {
+    broadcastGlobalEvent('user_suspended', {
+      userId: targetUserId,
+      reason: cleanReason || 'Your account has been suspended by an administrator.',
+    });
+  }
+
   return updated;
 }
 
@@ -245,6 +254,10 @@ export async function adjustPredictionScore(
     description: `Adjusted prediction (${existing.user.email}, match ${existing.matchId}, I${existing.innings} Ov ${existing.over}) from ${existing.points ?? 'unscored'} to ${updated.points} pts. Reason: ${cleanReason}`,
   });
 
+  // Immediately push updated standings to connected user pages.
+  const leaderboard = await getMatchLeaderboard(existing.matchId);
+  broadcastEvent(existing.matchId, 'leaderboard_update', { leaderboard });
+
   return updated;
 }
 
@@ -329,6 +342,9 @@ export async function createPollAsAdmin(
     description: `Created poll "${created.question}" for match ${created.matchId}.`,
   });
 
+  const pollsAfterCreate = await getMatchPolls(created.matchId);
+  broadcastEvent(created.matchId, 'poll_update', { polls: pollsAfterCreate });
+
   return created;
 }
 
@@ -358,6 +374,9 @@ export async function updatePollAsAdmin(
     description: `Updated poll "${updated.question}" (status: ${updated.status}).`,
   });
 
+  const pollsAfterUpdate = await getMatchPolls(updated.matchId);
+  broadcastEvent(updated.matchId, 'poll_update', { polls: pollsAfterUpdate });
+
   return updated;
 }
 
@@ -376,6 +395,9 @@ export async function deletePollAsAdmin(adminId: string, pollId: string) {
     targetId: pollId,
     description: `Deleted poll "${existing.question}".`,
   });
+
+  const pollsAfterDelete = await getMatchPolls(existing.matchId);
+  broadcastEvent(existing.matchId, 'poll_update', { polls: pollsAfterDelete });
 
   return { deleted: true, id: pollId };
 }

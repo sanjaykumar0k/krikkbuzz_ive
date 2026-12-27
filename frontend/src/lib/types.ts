@@ -565,3 +565,14 @@ export interface AdminStats {
   recentEvents?: AdminSystemEvent[];
 }
 
+export type AnnouncementLevel = 'info' | 'warning' | 'danger';
+
+export interface PlatformConfig {
+  announcement: string | null;
+  announcementLevel: AnnouncementLevel;
+  maintenanceMode: boolean;
+  disabledPages: string[];
+  featuredMatchId: string;
+  updatedAt: string;
+}
+

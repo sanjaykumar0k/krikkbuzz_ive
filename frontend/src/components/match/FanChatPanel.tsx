@@ -58,10 +58,12 @@ function getInitials(name: string): string {
 export function FanChatPanel({
   matchId,
   liveMessages,
+  deletedIds,
   heightClass = 'h-[580px]',
 }: {
   matchId: string;
   liveMessages: ChatMessage[];
+  deletedIds?: Set<string>;
   heightClass?: string;
 }) {
   const { user } = useAuthStore();
@@ -87,7 +89,7 @@ export function FanChatPanel({
   for (const msg of liveMessages) mergedMap.set(msg.id, msg);
 
   const allMessages = Array.from(mergedMap.values())
-    .filter((m) => m.user.name !== 'Krikbuzz AI')
+    .filter((m) => m.user.name !== 'Krikbuzz AI' && !deletedIds?.has(m.id))
     .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
 
   const visibleMessages =

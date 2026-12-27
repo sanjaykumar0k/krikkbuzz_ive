@@ -280,3 +280,13 @@ model AuditLog {
   @@index([createdAt])
 }
 
+model SiteSetting {
+  id                String   @id @default("default")
+  announcement      String?
+  announcementLevel String   @default("info")
+  maintenanceMode   Boolean  @default(false)
+  disabledPages     String[] @default([])
+  featuredMatchId   String   @default("demo")
+  updatedAt         DateTime @updatedAt
+}
+

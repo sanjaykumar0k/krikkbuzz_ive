@@ -10,6 +10,7 @@ import {
 } from '../services/match.service.js';
 import { getMatchInningsSummaries } from '../ai/index.js';
 import { castPollVote, getMatchPolls } from '../services/poll.service.js';
+import { broadcastGlobalEvent } from '../websocket/index.js';
 import type { BallsQuery } from '../validators/match.validator.js';
 
 export async function getMatches(_req: Request, res: Response): Promise<void> {
@@ -28,6 +29,7 @@ export async function createNewMatch(req: AuthenticatedRequest, res: Response): 
     },
     req.user?.id
   );
+  broadcastGlobalEvent('matches_updated', { action: 'create', matchId: match.id });
   res.status(201).json({ match });
 }
 
@@ -36,11 +38,13 @@ export async function updateMatch(req: AuthenticatedRequest, res: Response): Pro
   const status = allowedStatuses.includes(req.body?.status) ? req.body.status : undefined;
   const name = typeof req.body?.name === 'string' ? req.body.name : undefined;
   const match = await updateMatchMetadata(req.params.id, { name, status }, req.user?.id);
+  broadcastGlobalEvent('matches_updated', { action: 'update', matchId: match.id });
   res.status(200).json({ match });
 }
 
 export async function removeMatch(req: AuthenticatedRequest, res: Response): Promise<void> {
   const result = await deleteMatchAsAdmin(req.params.id, req.user?.id);
+  broadcastGlobalEvent('matches_updated', { action: 'delete', matchId: req.params.id });
   res.status(200).json(result);
 }
 

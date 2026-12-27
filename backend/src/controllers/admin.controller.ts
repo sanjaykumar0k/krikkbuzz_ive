@@ -3,6 +3,7 @@ import { Role } from '@prisma/client';
 import type { AuthenticatedRequest } from '../middleware/auth.middleware.js';
 import { controlSimulation, getAdminStats } from '../services/admin.service.js';
 import { listAuditLogs } from '../services/audit.service.js';
+import { updatePlatformConfigAsAdmin } from '../services/platformConfig.service.js';
 import {
   adjustPredictionScore,
   adjustUserXp,
@@ -161,6 +162,36 @@ export async function adminDeletePoll(
 export async function adminListAchievements(_req: Request, res: Response): Promise<void> {
   const achievements = await listAchievementsForAdmin();
   res.status(200).json({ achievements });
+}
+
+export async function adminUpdatePlatformConfig(
+  req: AuthenticatedRequest,
+  res: Response
+): Promise<void> {
+  const config = await updatePlatformConfigAsAdmin(req.user!.id, {
+    announcement:
+      req.body?.announcement === null
+        ? null
+        : typeof req.body?.announcement === 'string'
+          ? req.body.announcement
+          : undefined,
+    announcementLevel:
+      typeof req.body?.announcementLevel === 'string'
+        ? req.body.announcementLevel
+        : undefined,
+    maintenanceMode:
+      typeof req.body?.maintenanceMode === 'boolean'
+        ? req.body.maintenanceMode
+        : undefined,
+    disabledPages: Array.isArray(req.body?.disabledPages)
+      ? req.body.disabledPages.map(String)
+      : undefined,
+    featuredMatchId:
+      typeof req.body?.featuredMatchId === 'string'
+        ? req.body.featuredMatchId
+        : undefined,
+  });
+  res.status(200).json({ config });
 }
 
 export async function adminCreateAchievement(

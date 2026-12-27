@@ -10,6 +10,7 @@ import type {
   LeaderboardEntry,
   MatchPoll,
   MatchPredictionAnalyticsData,
+  PlatformConfig,
   PredictionsScoredEvent,
   WinProbabilityReport,
 } from '@/lib/types';
@@ -32,6 +33,7 @@ interface UseMatchSocketOptions {
     source?: string;
   }) => void;
   onChatMessage?: (message: ChatMessage) => void;
+  onChatDeleted?: (data: { messageId: string; matchId: string }) => void;
   onFanReaction?: (reaction: FanReactionEvent) => void;
   onLeaderboardUpdate?: (leaderboard: LeaderboardEntry[]) => void;
   onInningsSummary?: (summary: InningsSummaryData) => void;
@@ -43,6 +45,9 @@ interface UseMatchSocketOptions {
   onWinProbability?: (report: WinProbabilityReport) => void;
   onMatchPrediction?: (analytics: MatchPredictionAnalyticsData) => void;
   onAchievementUnlocked?: (event: AchievementUnlockedEvent) => void;
+  onPlatformConfig?: (config: PlatformConfig) => void;
+  onUserSuspended?: (data: { userId: string; reason: string }) => void;
+  onMatchesUpdated?: (data: { action: string; matchId: string }) => void;
 }
 
 const WS_BASE = (import.meta.env.VITE_WS_URL || window.location.origin).replace(
@@ -61,6 +66,7 @@ export function useMatchSocket({
   onBall,
   onCommentaryUpdate,
   onChatMessage,
+  onChatDeleted,
   onFanReaction,
   onLeaderboardUpdate,
   onInningsSummary,
@@ -72,6 +78,9 @@ export function useMatchSocket({
   onWinProbability,
   onMatchPrediction,
   onAchievementUnlocked,
+  onPlatformConfig,
+  onUserSuspended,
+  onMatchesUpdated,
 }: UseMatchSocketOptions) {
   const [connectionState, setConnectionState] =
     useState<ConnectionState>('connecting');
@@ -85,6 +94,7 @@ export function useMatchSocket({
     onBall,
     onCommentaryUpdate,
     onChatMessage,
+    onChatDeleted,
     onFanReaction,
     onLeaderboardUpdate,
     onInningsSummary,
@@ -96,11 +106,15 @@ export function useMatchSocket({
     onWinProbability,
     onMatchPrediction,
     onAchievementUnlocked,
+    onPlatformConfig,
+    onUserSuspended,
+    onMatchesUpdated,
   });
   handlersRef.current = {
     onBall,
     onCommentaryUpdate,
     onChatMessage,
+    onChatDeleted,
     onFanReaction,
     onLeaderboardUpdate,
     onInningsSummary,
@@ -112,6 +126,9 @@ export function useMatchSocket({
     onWinProbability,
     onMatchPrediction,
     onAchievementUnlocked,
+    onPlatformConfig,
+    onUserSuspended,
+    onMatchesUpdated,
   };
 
   useEffect(() => {
@@ -196,6 +213,22 @@ export function useMatchSocket({
 
     socket.on('chat_message', (message: ChatMessage) => {
       handlersRef.current.onChatMessage?.(message);
+    });
+
+    socket.on('chat_deleted', (data: { messageId: string; matchId: string }) => {
+      handlersRef.current.onChatDeleted?.(data);
+    });
+
+    socket.on('platform_config', (data: { config: PlatformConfig }) => {
+      if (data?.config) handlersRef.current.onPlatformConfig?.(data.config);
+    });
+
+    socket.on('user_suspended', (data: { userId: string; reason: string }) => {
+      handlersRef.current.onUserSuspended?.(data);
+    });
+
+    socket.on('matches_updated', (data: { action: string; matchId: string }) => {
+      handlersRef.current.onMatchesUpdated?.(data);
     });
 
     socket.on('fan_reaction', (reaction: FanReactionEvent) => {

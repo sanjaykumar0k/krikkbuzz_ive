@@ -489,6 +489,19 @@ export function broadcastEvent(
   publishEventToBus(matchId, event, data);
 }
 
+/**
+ * Broadcast an admin/platform event to every connected client across all matches.
+ */
+export function broadcastGlobalEvent(event: string, data: unknown): void {
+  for (const [matchId, clients] of clientsByMatch.entries()) {
+    if (clients.size === 0) continue;
+    for (const state of clients) {
+      state.sender.emit(event, data);
+    }
+    publishEventToBus(matchId, event, data);
+  }
+}
+
 export async function closeWebSocket(): Promise<void> {
   await closePubSub();
 

@@ -38,6 +38,7 @@ export function FanZonePage() {
   const queryClient = useQueryClient();
 
   const [liveMessages, setLiveMessages] = useState<ChatMessage[]>([]);
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(() => new Set());
   const [livePolls, setLivePolls] = useState<MatchPoll[] | null>(null);
   const [reactionCounts, setReactionCounts] = useState<Record<string, number>>({});
   const [floating, setFloating] = useState<FloatingReaction[]>([]);
@@ -91,6 +92,16 @@ export function FanZonePage() {
       void queryClient.invalidateQueries({ queryKey: ['fanzone', matchId] });
     },
     onChatMessage: handleChatMessage,
+    onChatDeleted: ({ messageId }) => {
+      setDeletedIds((prev) => {
+        const next = new Set(prev);
+        next.add(messageId);
+        return next;
+      });
+      setLiveMessages((prev) => prev.filter((m) => m.id !== messageId));
+      void queryClient.invalidateQueries({ queryKey: ['chat', matchId] });
+      void queryClient.invalidateQueries({ queryKey: ['fanzone', matchId] });
+    },
     onFanReaction: handleReaction,
     onPollUpdate: (polls) => setLivePolls(polls),
   });
@@ -248,6 +259,7 @@ export function FanZonePage() {
           <FanChatPanel
             matchId={matchId}
             liveMessages={liveMessages}
+            deletedIds={deletedIds}
             heightClass="h-[580px]"
           />
         </div>

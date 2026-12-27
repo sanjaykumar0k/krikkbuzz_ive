@@ -4,6 +4,7 @@ import { WifiOff } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { Footer } from '@/components/layout/Footer';
 import { AdminRoute, ProtectedRoute } from '@/components/layout/ProtectedRoute';
+import { PageGate } from '@/components/layout/PageGate';
 import { WicketAlertWatcher } from '@/components/match/WicketAlertWatcher';
 import { RadioPlayerBar } from '@/components/match/RadioPlayerBar';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
@@ -53,14 +54,70 @@ export default function App() {
                 )}
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
-                  <Route path="/live" element={<LiveMatchPage />} />
-                  <Route path="/matches/:id" element={<LiveMatchPage />} />
-                  <Route path="/intelligence" element={<AIMatchIntelligencePage />} />
-                  <Route path="/predictions" element={<PredictionsPage />} />
-                  <Route path="/leaderboard" element={<LeaderboardPage />} />
-                  <Route path="/analytics" element={<PlayerAnalyticsPage />} />
-                  <Route path="/fan-zone" element={<FanZonePage />} />
-                  <Route path="/ask" element={<AskKrikbuzzPage />} />
+                  <Route
+                    path="/live"
+                    element={
+                      <PageGate pageKey="live" label="Live Matches">
+                        <LiveMatchPage />
+                      </PageGate>
+                    }
+                  />
+                  <Route
+                    path="/matches/:id"
+                    element={
+                      <PageGate pageKey="live" label="Live Matches">
+                        <LiveMatchPage />
+                      </PageGate>
+                    }
+                  />
+                  <Route
+                    path="/intelligence"
+                    element={
+                      <PageGate pageKey="intelligence" label="AI Match Intelligence">
+                        <AIMatchIntelligencePage />
+                      </PageGate>
+                    }
+                  />
+                  <Route
+                    path="/predictions"
+                    element={
+                      <PageGate pageKey="predictions" label="Predictions Arena">
+                        <PredictionsPage />
+                      </PageGate>
+                    }
+                  />
+                  <Route
+                    path="/leaderboard"
+                    element={
+                      <PageGate pageKey="leaderboard" label="Leaderboard">
+                        <LeaderboardPage />
+                      </PageGate>
+                    }
+                  />
+                  <Route
+                    path="/analytics"
+                    element={
+                      <PageGate pageKey="analytics" label="Player Analytics">
+                        <PlayerAnalyticsPage />
+                      </PageGate>
+                    }
+                  />
+                  <Route
+                    path="/fan-zone"
+                    element={
+                      <PageGate pageKey="fan-zone" label="Fan Zone">
+                        <FanZonePage />
+                      </PageGate>
+                    }
+                  />
+                  <Route
+                    path="/ask"
+                    element={
+                      <PageGate pageKey="ask" label="Ask Krikbuzz">
+                        <AskKrikbuzzPage />
+                      </PageGate>
+                    }
+                  />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/users/:id" element={<PublicProfilePage />} />
                   <Route path="/403" element={<ForbiddenPage />} />

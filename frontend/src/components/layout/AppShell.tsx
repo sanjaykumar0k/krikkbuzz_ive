@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
+  AlertTriangle,
   BarChart3,
   Bell,
   BellOff,
@@ -8,6 +9,7 @@ import {
   BrainCircuit,
   Home,
   LogOut,
+  Megaphone,
   Menu,
   MessageSquare,
   Radio,
@@ -17,6 +19,7 @@ import {
   User as UserIcon,
   X,
 } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Logo } from '@/components/brand/Logo';
 import { Button } from '@/components/ui/button';
@@ -25,6 +28,8 @@ import { useAuthStore } from '@/store/authStore';
 import { useWicketNotifications } from '@/hooks/useWicketNotifications';
 import { useExperienceStore } from '@/store/experienceStore';
 import { unlockRadioAudio } from '@/components/match/RadioPlayerBar';
+import { useMatchSocket } from '@/hooks/useMatchSocket';
+import { usePlatformConfig } from '@/components/layout/PageGate';
 import { cn } from '@/lib/utils';
 
 interface NavEntry {
@@ -35,17 +40,18 @@ interface NavEntry {
   end?: boolean;
   adminOnly?: boolean;
   accent?: string;
+  pageKey?: string;
 }
 
 const PRIMARY_NAV: NavEntry[] = [
   { to: '/', label: 'Home', shortLabel: 'Home', icon: Home, end: true },
-  { to: '/live', label: 'Live Matches', shortLabel: 'Live', icon: Radio },
-  { to: '/intelligence', label: 'AI Match Intelligence', shortLabel: 'AI Intel', icon: BrainCircuit, accent: 'text-brand-blue' },
-  { to: '/predictions', label: 'Predictions Arena', shortLabel: 'Predict', icon: Target },
-  { to: '/leaderboard', label: 'Leaderboard', shortLabel: 'Ranks', icon: Trophy },
-  { to: '/analytics', label: 'Player Analytics', shortLabel: 'Players', icon: BarChart3, accent: 'text-brand-purple' },
-  { to: '/fan-zone', label: 'Fan Zone', shortLabel: 'Fan Zone', icon: MessageSquare },
-  { to: '/ask', label: 'Ask Krikbuzz', shortLabel: 'Ask AI', icon: Bot, accent: 'text-pitch-400' },
+  { to: '/live', label: 'Live Matches', shortLabel: 'Live', icon: Radio, pageKey: 'live' },
+  { to: '/intelligence', label: 'AI Match Intelligence', shortLabel: 'AI Intel', icon: BrainCircuit, accent: 'text-brand-blue', pageKey: 'intelligence' },
+  { to: '/predictions', label: 'Predictions Arena', shortLabel: 'Predict', icon: Target, pageKey: 'predictions' },
+  { to: '/leaderboard', label: 'Leaderboard', shortLabel: 'Ranks', icon: Trophy, pageKey: 'leaderboard' },
+  { to: '/analytics', label: 'Player Analytics', shortLabel: 'Players', icon: BarChart3, accent: 'text-brand-purple', pageKey: 'analytics' },
+  { to: '/fan-zone', label: 'Fan Zone', shortLabel: 'Fan Zone', icon: MessageSquare, pageKey: 'fan-zone' },
+  { to: '/ask', label: 'Ask Krikbuzz', shortLabel: 'Ask AI', icon: Bot, accent: 'text-pitch-400', pageKey: 'ask' },
   { to: '/profile', label: 'Profile', shortLabel: 'Profile', icon: UserIcon },
   { to: '/admin', label: 'Admin Dashboard', shortLabel: 'Admin', icon: ShieldCheck, adminOnly: true },
 ];
@@ -72,10 +78,39 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { radioEnabled, setRadioEnabled } = useExperienceStore();
   const navigate = useNavigate();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const pageTheme = getPageTheme(location.pathname);
+  const { data: platformConfig } = usePlatformConfig();
+  const disabledPages = platformConfig?.disabledPages ?? [];
+  const isAdmin = user?.role === 'ADMIN';
 
-  const visibleNav = PRIMARY_NAV.filter((item) => !item.adminOnly || user?.role === 'ADMIN');
-  const mobileBarItems = PRIMARY_NAV.filter((item) => MOBILE_BAR_PATHS.includes(item.to));
+  // Keep every user page synced in real time when an Admin changes settings, suspends a user, or edits matches.
+  useMatchSocket({
+    matchId: 'demo',
+    initialSince: 0,
+    onBall: () => undefined,
+    onPlatformConfig: (config) => {
+      queryClient.setQueryData(['platform-config'], config);
+    },
+    onMatchesUpdated: () => {
+      void queryClient.invalidateQueries({ queryKey: ['matches'] });
+      void queryClient.invalidateQueries({ queryKey: ['matches-list'] });
+    },
+    onUserSuspended: ({ userId, reason }) => {
+      if (user && user.id === userId) {
+        logout();
+        toast.error(reason || 'Your account has been suspended by an administrator.');
+        navigate('/login', { replace: true });
+      }
+    },
+  });
+
+  const visibleNav = PRIMARY_NAV.filter((item) => {
+    if (item.adminOnly && !isAdmin) return false;
+    if (!isAdmin && item.pageKey && disabledPages.includes(item.pageKey)) return false;
+    return true;
+  });
+  const mobileBarItems = visibleNav.filter((item) => MOBILE_BAR_PATHS.includes(item.to));
 
   const handleLogout = () => {
     logout();
@@ -131,7 +166,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                     )}
                   />
                   <span className="truncate">{item.label}</span>
-                  {item.to === '/live' && (
+                  {isAdmin && item.pageKey && disabledPages.includes(item.pageKey) && (
+                    <span className="ml-auto rounded bg-rose-500/20 px-1.5 py-0.5 text-[9px] font-bold text-rose-300">
+                      OFF
+                    </span>
+                  )}
+                  {item.to === '/live' && !(isAdmin && item.pageKey && disabledPages.includes(item.pageKey)) && (
                     <span className="ml-auto flex h-2 w-2 rounded-full bg-rose-500 animate-pulse-live" aria-label="Live" />
                   )}
                 </>
@@ -311,6 +351,27 @@ export function AppShell({ children }: { children: ReactNode }) {
         )}
 
         <main id="main-content" className="flex-1 pb-20 lg:pb-0">
+          {platformConfig?.announcement && (
+            <div
+              role="status"
+              aria-live="polite"
+              className={cn(
+                'flex items-center justify-center gap-2 border-b px-4 py-2 text-xs font-semibold',
+                platformConfig.announcementLevel === 'danger'
+                  ? 'border-rose-500/40 bg-rose-500/15 text-rose-200'
+                  : platformConfig.announcementLevel === 'warning'
+                    ? 'border-amber-400/40 bg-amber-400/15 text-amber-200'
+                    : 'border-sky-400/35 bg-sky-500/15 text-sky-200'
+              )}
+            >
+              {platformConfig.announcementLevel === 'info' ? (
+                <Megaphone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span>{platformConfig.announcement}</span>
+            </div>
+          )}
           {children}
         </main>
       </div>
@@ -318,7 +379,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile bottom navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 h-16 border-t border-[#334155] bg-[#0D1117] shadow-2xl shadow-black/70"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 grid h-16 border-t border-[#334155] bg-[#0D1117] shadow-2xl shadow-black/70"
+        style={{ gridTemplateColumns: `repeat(${mobileBarItems.length + 1}, minmax(0, 1fr))` }}
       >
         {mobileBarItems.map((item) => (
           <NavLink

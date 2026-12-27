@@ -18,6 +18,7 @@ import {
   adminSetUserStatus,
   adminStats,
   adminSystemAnalytics,
+  adminUpdatePlatformConfig,
   adminUpdatePoll,
 } from '../controllers/admin.controller.js';
 import { authenticate, requireRole } from '../middleware/auth.middleware.js';
@@ -31,6 +32,7 @@ router.use(authenticate, requireRole(Role.ADMIN));
 router.get('/stats', asyncHandler(adminStats));
 router.get('/system', asyncHandler(adminSystemAnalytics));
 router.get('/audit-logs', asyncHandler(adminAuditLogs));
+router.patch('/platform/config', asyncHandler(adminUpdatePlatformConfig));
 
 // User management
 router.get('/users', asyncHandler(adminListUsers));

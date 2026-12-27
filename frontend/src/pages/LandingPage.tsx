@@ -18,10 +18,13 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { usePlatformConfig } from '@/components/layout/PageGate';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
 
 export function LandingPage() {
+  const { data: platformConfig } = usePlatformConfig();
+
   const matchesQuery = useQuery({
     queryKey: ['matches'],
     queryFn: api.getMatches,
@@ -41,6 +44,9 @@ export function LandingPage() {
   });
 
   const liveMatch =
+    (platformConfig?.featuredMatchId
+      ? matchesQuery.data?.matches.find((m) => m.id === platformConfig.featuredMatchId)
+      : undefined) ??
     matchesQuery.data?.matches.find((m) => m.id === 'demo') ??
     matchesQuery.data?.matches[0];
 
