@@ -9,7 +9,6 @@ import {
   MessageSquare,
   Mic,
   Radio,
-  ShieldCheck,
   Sparkles,
   Target,
   Trophy,
@@ -21,69 +20,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
-
-const FEATURES = [
-  {
-    icon: Radio,
-    title: 'Dual WebSocket Live Feed',
-    desc: 'Sub-second delivery over Socket.IO and native /ws with sequence numbers and zero-gap reconnect replay.',
-    to: '/live',
-    accent: 'from-pitch-500/20 to-emerald-500/5 text-pitch-400 border-pitch-500/30',
-  },
-  {
-    icon: Target,
-    title: 'Over Prediction Arena',
-    desc: 'Call 0–5, 6–10, or 11+ runs before ball 1 with live crowd consensus, form charts, streaks, and auto-scoring.',
-    to: '/predictions',
-    accent: 'from-amber-400/20 to-orange-500/5 text-amber-300 border-amber-400/30',
-  },
-  {
-    icon: Bot,
-    title: 'Ask Krikbuzz AI & Voice',
-    desc: 'Type or speak questions into Ask Krikbuzz — answers come strictly from live PostgreSQL stats with zero hallucinations.',
-    to: '/ask',
-    accent: 'from-[#9E7BFF]/25 to-[#9E7BFF]/5 text-[#E2D6FF] border-[#9E7BFF]/45',
-  },
-  {
-    icon: MessageSquare,
-    title: 'Moderated Fan Zone',
-    desc: 'Real-time stadium chat (5 msg/10s + AI moderation), persisted reactions, live polls, and top contributors.',
-    to: '/fan-zone',
-    accent: 'from-[#FF6B4A]/25 to-[#FF6B4A]/5 text-[#FFD2C6] border-[#FF6B4A]/45',
-  },
-  {
-    icon: Trophy,
-    title: 'Live Leaderboard',
-    desc: 'Rankings recalculate automatically as overs finish and push straight to every connected screen.',
-    to: '/leaderboard',
-    accent: 'from-emerald-400/20 to-teal-500/5 text-emerald-300 border-emerald-400/30',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Admin Control Room',
-    desc: 'Role-protected dashboard to start, pause, resume, reset, or step the continuous cricket simulator.',
-    to: '/admin',
-    accent: 'from-rose-400/20 to-pink-500/5 text-rose-300 border-rose-400/30',
-  },
-];
-
-const STEPS = [
-  {
-    step: '01',
-    title: 'Jump Straight Into Live Action',
-    desc: 'Follow India vs Australia ball by ball with broadcast scoreboards, phase badges, and live commentary.',
-  },
-  {
-    step: '02',
-    title: 'Predict Overs & Build Streaks',
-    desc: 'Read the over-by-over form guide, lock your bucket before ball 1, and climb the live leaderboard.',
-  },
-  {
-    step: '03',
-    title: 'Cheer Live & Ask the Match',
-    desc: 'Drop unlimited messages in Fan Zone, send floating reactions, or ask verified match stats by voice.',
-  },
-];
 
 export function LandingPage() {
   const matchesQuery = useQuery({
@@ -112,7 +48,7 @@ export function LandingPage() {
   const topThree = leaderboardQuery.data?.leaderboard.slice(0, 3) ?? [];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-24 pb-12">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12 pb-8">
       {/* Live Ticker Bar */}
       {liveMatch && (
         <div className="pt-5">
@@ -189,11 +125,6 @@ export function LandingPage() {
                 Predict Overs
               </Button>
             </Link>
-            <a href="#features">
-              <Button variant="ghost" size="lg">
-                Explore Features
-              </Button>
-            </a>
           </div>
 
           {/* Capability trust strip */}
@@ -383,107 +314,6 @@ export function LandingPage() {
               &lt; 10ms
             </p>
             <p className="text-xs text-slate-400">WS Fan-Out Avg</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Features Bento Grid */}
-      <section id="features" className="space-y-8">
-        <div className="text-center max-w-2xl mx-auto space-y-3">
-          <Badge variant="muted">Built for Speed &amp; Accuracy</Badge>
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Everything a Modern Cricket Fan Needs
-          </h2>
-          <p className="text-sm sm:text-base text-slate-400">
-            End-to-end architecture powered by PostgreSQL, dual WebSocket
-            replay, Redis-ready pub/sub, and grounded AI.
-          </p>
-        </div>
-
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feat) => (
-            <Link
-              key={feat.title}
-              to={feat.to}
-              className="group glass-card rounded-2xl p-6 transition-all duration-200 hover:border-pitch-500/40 hover:-translate-y-1 flex flex-col justify-between"
-            >
-              <div>
-                <div
-                  className={cn(
-                    'mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br border',
-                    feat.accent
-                  )}
-                >
-                  <feat.icon className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="font-display text-lg font-bold text-white group-hover:text-pitch-400 transition-colors">
-                  {feat.title}
-                </h3>
-                <p className="mt-2 text-sm text-slate-400 leading-relaxed">
-                  {feat.desc}
-                </p>
-              </div>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-300 group-hover:text-pitch-400 transition-colors">
-                Explore
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="glass-card rounded-3xl p-7 sm:p-10">
-        <div className="text-center max-w-xl mx-auto mb-10 space-y-2">
-          <Badge variant="success">Simple to Start</Badge>
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
-            How Krikbuzz Live Works
-          </h2>
-        </div>
-        <div className="grid gap-8 md:grid-cols-3">
-          {STEPS.map((item) => (
-            <div
-              key={item.step}
-              className="relative rounded-2xl border border-white/[0.06] bg-navy-950/60 p-6 space-y-2.5"
-            >
-              <span className="font-display text-3xl font-extrabold bg-gradient-to-r from-pitch-400 to-cyan-300 bg-clip-text text-transparent">
-                {item.step}
-              </span>
-              <h3 className="font-display text-lg font-bold text-white">
-                {item.title}
-              </h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                {item.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Final CTA Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-pitch-500/30 bg-gradient-to-br from-pitch-500/15 via-navy-900 to-sky-500/10 p-8 sm:p-12 text-center">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-pitch-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute -left-16 -bottom-16 h-56 w-56 rounded-full bg-sky-500/15 blur-3xl" />
-        <div className="relative max-w-2xl mx-auto space-y-5">
-          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            Ready for the Next Ball?
-          </h2>
-          <p className="text-sm sm:text-base text-slate-300">
-            Create a free fan account to lock over predictions, climb the live
-            leaderboard, and join the stadium roar.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Link to="/signup">
-              <Button size="lg" className="px-7">
-                Create Free Account
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
-            <Link to="/live">
-              <Button variant="outline" size="lg">
-                Watch Live Now
-              </Button>
-            </Link>
           </div>
         </div>
       </section>
