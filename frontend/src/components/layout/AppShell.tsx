@@ -24,6 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { useAuthStore } from '@/store/authStore';
 import { useWicketNotifications } from '@/hooks/useWicketNotifications';
 import { useExperienceStore } from '@/store/experienceStore';
+import { unlockRadioAudio } from '@/components/match/RadioPlayerBar';
 import { cn } from '@/lib/utils';
 
 interface NavEntry {
@@ -147,6 +148,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               onClick={() => {
                 const next = !radioEnabled;
                 setRadioEnabled(next);
+                if (next) {
+                  unlockRadioAudio('Krikbuzz FM live commentary on.');
+                } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                  window.speechSynthesis.cancel();
+                }
                 toast.success(next ? 'Krikbuzz FM Live Radio ON' : 'Live Radio OFF');
               }}
               aria-pressed={radioEnabled}
